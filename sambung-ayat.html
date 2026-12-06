@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sambung Ayat</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Amiri+Quran&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0c1626; --bg2:#13223a; --card:#16253d; --line:#2c4062; --text:#eef2f8; --muted:#97a8c2;
+  --accent:#e8c36a; --accent2:#f6dd9b; --ok:#5fd39a; --bad:#f07c7c;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{
+  color:var(--text);font-family:'Instrument Sans',system-ui,sans-serif;min-height:100vh;line-height:1.5;
+  background:
+    radial-gradient(900px 420px at 50% -120px, rgba(232,195,106,.16), transparent 70%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80' viewBox='0 0 80 80'%3E%3Cg fill='none' stroke='%23e8c36a' stroke-opacity='.10' stroke-width='1'%3E%3Crect x='22' y='22' width='36' height='36'/%3E%3Crect x='22' y='22' width='36' height='36' transform='rotate(45 40 40)'/%3E%3Ccircle cx='40' cy='40' r='8'/%3E%3C/g%3E%3C/svg%3E"),
+    linear-gradient(180deg,var(--bg),var(--bg2));
+  background-attachment:fixed;
+}
+.wrap{max-width:720px;margin:0 auto;padding:26px 16px 56px}
+
+/* kepala */
+.head{text-align:center;margin-bottom:22px}
+.bism{font-family:'Amiri Quran',serif;font-size:1.7rem;color:var(--accent2);line-height:1.9;direction:rtl}
+.orn{display:flex;align-items:center;gap:12px;justify-content:center;margin:2px 0 8px}
+.orn:before,.orn:after{content:"";height:1px;flex:1;max-width:140px;background:linear-gradient(90deg,transparent,var(--accent))}
+.orn:after{transform:scaleX(-1)}
+.orn svg{width:26px;height:26px}
+h1{font-size:1.5rem;font-weight:600;margin:0;letter-spacing:.01em}
+.sub{color:var(--muted);font-size:.92rem;margin-top:2px}
+
+/* pilihan surah */
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px;justify-content:center}
+.chip{border:1px solid var(--line);background:rgba(255,255,255,.03);color:var(--muted);padding:8px 16px;border-radius:999px;font:inherit;font-size:.9rem;cursor:pointer;transition:background .2s,color .2s,border-color .2s}
+.chip:hover{border-color:var(--accent)}
+.chip[aria-pressed="true"]{background:linear-gradient(135deg,var(--accent2),var(--accent));border-color:var(--accent);color:#1b2433;font-weight:600}
+
+/* skor */
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}
+.stat{background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:14px;padding:10px 8px;text-align:center;color:var(--muted);font-size:.8rem}
+.stat b{display:block;font-size:1.5rem;line-height:1.2;font-weight:600}
+.stat.ok b{color:var(--ok)} .stat.bad b{color:var(--bad)} .stat.skip b{color:var(--accent)}
+.prog{height:5px;background:rgba(255,255,255,.07);border-radius:9px;overflow:hidden;margin-bottom:18px}
+.prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--accent2));border-radius:9px;transition:width .4s}
+
+/* kartu berbingkai */
+.card{position:relative;background:linear-gradient(180deg,rgba(255,255,255,.04),rgba(255,255,255,.01)),var(--card);border:1px solid var(--line);border-radius:20px;padding:26px 22px;box-shadow:0 18px 50px rgba(0,0,0,.35)}
+.card:before{content:"";position:absolute;inset:7px;border:1px solid rgba(232,195,106,.35);border-radius:14px;pointer-events:none}
+.card > *{position:relative}
+.meta{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:.92rem;margin-bottom:8px}
+.medal{display:inline-grid;place-items:center;width:38px;height:38px;border-radius:50%;border:1.5px solid var(--accent);color:var(--accent2);font-weight:600;font-size:.95rem;box-shadow:0 0 0 3px rgba(232,195,106,.12),inset 0 0 0 3px rgba(232,195,106,.08)}
+.ar{font-family:'Amiri Quran','Scheherazade New',serif;direction:rtl;text-align:right;line-height:2.15}
+.prompt{font-size:1.95rem;color:var(--accent2);padding:6px 2px}
+.ask{display:flex;align-items:center;gap:10px;margin:14px 0 4px;color:var(--accent);font-weight:500}
+.ask:before{content:"";flex:0 0 22px;height:1px;background:var(--accent)}
+
+.controls{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:18px}
+button.btn{font:inherit;border:1px solid var(--line);background:rgba(255,255,255,.03);color:var(--text);padding:11px 16px;border-radius:12px;cursor:pointer;transition:border-color .2s,transform .1s}
+button.btn:hover{border-color:var(--accent)}
+button.btn:active{transform:scale(.97)}
+button.mic{background:linear-gradient(135deg,var(--accent2),var(--accent));border-color:var(--accent);color:#1b2433;font-weight:600;padding:13px 24px}
+button.mic.live{background:var(--bad);border-color:var(--bad);color:#fff;animation:pulse 1.4s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(240,124,124,.55)}70%{box-shadow:0 0 0 16px rgba(240,124,124,0)}100%{box-shadow:0 0 0 0 rgba(240,124,124,0)}}
+button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+button:disabled{opacity:.45;cursor:not-allowed}
+
+.heard{margin-top:14px;min-height:1.5em;color:var(--muted);font-size:.95rem}
+.heard .ar{font-size:1.3rem;color:var(--text);line-height:1.9}
+.result{margin-top:18px;border-top:1px dashed var(--line);padding-top:16px;animation:rise .35s ease-out}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.verdict{display:inline-block;font-weight:600;font-size:1rem;margin-bottom:8px;padding:5px 14px;border-radius:999px;background:rgba(255,255,255,.06)}
+.verdict.ok{color:var(--ok);background:rgba(95,211,154,.12)} .verdict.bad{color:var(--bad);background:rgba(240,124,124,.12)}
+.diff{font-size:1.65rem}
+.diff .w{padding:0 3px;border-radius:6px}
+.diff .w.ok{color:var(--ok)} .diff .w.miss{color:var(--bad);background:rgba(240,124,124,.14)}
+.full{font-size:1.25rem;color:var(--muted);margin-top:8px}
+.hidden{display:none}
+.settings{margin-top:22px;color:var(--muted);font-size:.9rem;display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:center}
+.settings input{accent-color:var(--accent)}
+.note{color:var(--muted);font-size:.82rem;margin-top:14px;text-align:center}
+.err{color:var(--bad);margin-top:10px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="head">
+    <div class="bism" aria-label="Bismillah">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</div>
+    <div class="orn"><svg viewBox="0 0 26 26" aria-hidden="true"><g fill="none" stroke="#e8c36a" stroke-width="1.4"><rect x="5" y="5" width="16" height="16"/><rect x="5" y="5" width="16" height="16" transform="rotate(45 13 13)"/><circle cx="13" cy="13" r="3" fill="#e8c36a"/></g></svg></div>
+    <h1>Sambung Ayat</h1>
+    <div class="sub">Ulangan lisan, soal diacak</div>
+  </div>
+
+  <div class="chips" id="chips" role="group" aria-label="Pilih surah"></div>
+  <div class="stats">
+    <div class="stat ok"><b id="sOk">0</b>benar</div>
+    <div class="stat bad"><b id="sBad">0</b>salah</div>
+    <div class="stat skip"><b id="sSkip">0</b>lewat</div>
+  </div>
+  <div class="prog" aria-hidden="true"><i id="progBar"></i></div>
+
+  <div class="card" id="card">
+    <div id="loading">Memuat teks surah…</div>
+
+    <div id="quiz" class="hidden">
+      <div class="meta" id="meta"></div>
+      <div class="ar prompt" id="prompt"></div>
+      <div class="ask">Lanjutkan ayat berikutnya</div>
+
+      <div class="controls">
+        <button class="btn mic" id="mic">Mulai baca</button>
+        <button class="btn" id="skip">Lewati</button>
+        <button class="btn" id="reveal">Lihat jawaban</button>
+      </div>
+      <div class="heard" id="heard" aria-live="polite"></div>
+
+      <div class="result hidden" id="result">
+        <div class="verdict" id="verdict"></div>
+        <div class="ar diff" id="diff"></div>
+        <div class="ar full" id="full"></div>
+        <div class="controls">
+          <button class="btn mic" id="next">Soal berikutnya</button>
+          <button class="btn" id="override">Anggap benar</button>
+          <button class="btn" id="retry">Coba lagi</button>
+        </div>
+      </div>
+    </div>
+    <div class="err hidden" id="err"></div>
+  </div>
+
+  <div class="settings">
+    <label for="thr">Batas lulus</label>
+    <input type="range" id="thr" min="50" max="95" step="5" value="75">
+    <span id="thrVal">75%</span>
+  </div>
+  <p class="note">Pakai Chrome atau Edge. Pengenalan suara dikirim ke server Google, jadi perlu internet. Kalau bacaan benar tapi dinilai salah, tekan “Anggap benar”.</p>
+</div>
+
+<script>
+const SURAHS = {
+  82: { name: "Al-Infitar" },
+  81: { name: "At-Takwir" },
+  80: { name: "‘Abasa" }
+};
+const data = {};      // data[s] = [{n, uth, norm}]
+let selected = new Set([82, 81, 80]);
+let deck = [], pos = 0, cur = null, state = 'idle';
+const stats = { ok: 0, bad: 0, skip: 0 };
+
+const $ = id => document.getElementById(id);
+const norm = s => s
+  .replace(/[\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/g, '')
+  .replace(/[أإآٱ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه')
+  .replace(/ؤ/g, 'و').replace(/ئ/g, 'ي')
+  .replace(/[^\u0621-\u064A\s]/g, '').replace(/\s+/g, ' ').trim();
+
+/* ---------- Muat teks ---------- */
+async function loadSurah(s) {
+  const key = 'ayat-v1-' + s;
+  try { const c = localStorage.getItem(key); if (c) return JSON.parse(c); } catch (e) {}
+  const r = await fetch(`https://api.alquran.cloud/v1/surah/${s}/editions/quran-uthmani,quran-simple-clean`);
+  if (!r.ok) throw new Error('HTTP ' + r.status);
+  const j = await r.json();
+  const [uth, simple] = j.data;
+  const out = uth.ayahs.map((a, i) => {
+    let u = a.text, m = simple.ayahs[i].text;
+    if (i === 0) { // buang basmalah yang ikut di ayat 1
+      const strip = t => {
+        const w = t.trim().split(/\s+/);
+        return norm(w.slice(0, 4).join(' ')) === 'بسم الله الرحمن الرحيم' ? w.slice(4).join(' ') : t;
+      };
+      u = strip(u); m = strip(m);
+    }
+    return { n: a.numberInSurah, uth: u.trim(), norm: norm(m) };
+  });
+  try { localStorage.setItem(key, JSON.stringify(out)); } catch (e) {}
+  return out;
+}
+
+async function init() {
+  try {
+    for (const s of Object.keys(SURAHS)) data[s] = await loadSurah(s);
+    $('loading').classList.add('hidden');
+    $('quiz').classList.remove('hidden');
+    buildChips(); buildDeck(); nextQ();
+  } catch (e) {
+    $('loading').classList.add('hidden');
+    const el = $('err'); el.classList.remove('hidden');
+    el.textContent = 'Gagal memuat teks surah (' + e.message + '). Cek koneksi internet lalu muat ulang halaman.';
+  }
+}
+
+/* ---------- Soal acak ---------- */
+function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; }
+function buildDeck() {
+  deck = [];
+  selected.forEach(s => { for (let i = 0; i < data[s].length - 1; i++) deck.push({ s, i }); });
+  shuffle(deck); pos = 0;
+}
+function buildChips() {
+  const box = $('chips'); box.innerHTML = '';
+  Object.entries(SURAHS).forEach(([s, v]) => {
+    const b = document.createElement('button');
+    b.className = 'chip'; b.textContent = v.name;
+    b.setAttribute('aria-pressed', selected.has(+s));
+    b.onclick = () => {
+      if (selected.has(+s)) { if (selected.size === 1) return; selected.delete(+s); } else selected.add(+s);
+      b.setAttribute('aria-pressed', selected.has(+s));
+      buildDeck(); nextQ();
+    };
+    box.appendChild(b);
+  });
+}
+function nextQ() {
+  if (pos >= deck.length) buildDeck();
+  const { s, i } = deck[pos++];
+  cur = { s, i, q: data[s][i], a: data[s][i + 1] };
+  state = 'idle';
+  $('meta').innerHTML = `<span class="medal">${cur.q.n}</span><span>${SURAHS[s].name}, ayat ${cur.q.n}</span>`;
+  $('progBar').style.width = (pos / deck.length * 100) + '%';
+  $('prompt').textContent = cur.q.uth;
+  $('heard').textContent = ''; $('result').classList.add('hidden');
+  $('mic').classList.remove('hidden'); $('skip').classList.remove('hidden'); $('reveal').classList.remove('hidden');
+  $('mic').textContent = 'Mulai baca';
+}
+function updateStats() { $('sOk').textContent = stats.ok; $('sBad').textContent = stats.bad; $('sSkip').textContent = stats.skip; }
+function setResult(r) { // r: ok | bad | skip
+  if (state !== 'idle' && stats[state] > 0) stats[state]--;
+  stats[r]++; state = r; updateStats();
+}
+
+/* ---------- Penilaian ---------- */
+function lev(a, b) {
+  const m = a.length, n = b.length; if (!m) return n; if (!n) return m;
+  let p = Array.from({ length: n + 1 }, (_, j) => j);
+  for (let i = 1; i <= m; i++) {
+    const c = [i];
+    for (let j = 1; j <= n; j++) c[j] = Math.min(p[j] + 1, c[j - 1] + 1, p[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+    p = c;
+  }
+  return p[n];
+}
+const sim = (a, b) => { const x = a.replace(/ /g, ''), y = b.replace(/ /g, ''); const d = Math.max(x.length, y.length); return d ? 1 - lev(x, y) / d : 1; };
+
+function diffWords(target, spoken) { // tandai kata target yang terdengar (LCS, cocok samar)
+  const t = target.split(' '), s = spoken.split(' ').filter(Boolean);
+  const eq = (a, b) => sim(a, b) >= 0.75;
+  const L = Array.from({ length: t.length + 1 }, () => Array(s.length + 1).fill(0));
+  for (let i = t.length - 1; i >= 0; i--) for (let j = s.length - 1; j >= 0; j--)
+    L[i][j] = eq(t[i], s[j]) ? L[i + 1][j + 1] + 1 : Math.max(L[i + 1][j], L[i][j + 1]);
+  const hit = Array(t.length).fill(false);
+  let i = 0, j = 0;
+  while (i < t.length && j < s.length) {
+    if (eq(t[i], s[j])) { hit[i] = true; i++; j++; }
+    else if (L[i + 1][j] >= L[i][j + 1]) i++; else j++;
+  }
+  return t.map((w, k) => ({ w, ok: hit[k] }));
+}
+
+function grade(spoken) {
+  const target = cur.a.norm, heard = norm(spoken);
+  const score = sim(target, heard);
+  const thr = +$('thr').value / 100;
+  const pass = score >= thr;
+  setResult(pass ? 'ok' : 'bad');
+  showAnswer(heard, `${pass ? 'Benar' : 'Belum tepat'} · kecocokan ${Math.round(score * 100)}%`, pass);
+}
+function showAnswer(heard, text, pass) {
+  const v = $('verdict'); v.textContent = text; v.className = 'verdict ' + (pass === null ? '' : pass ? 'ok' : 'bad');
+  const d = $('diff'); d.innerHTML = '';
+  (heard ? diffWords(cur.a.norm, heard) : cur.a.norm.split(' ').map(w => ({ w, ok: true }))).forEach(x => {
+    const s = document.createElement('span'); s.className = 'w ' + (x.ok ? 'ok' : 'miss'); s.textContent = x.w + ' '; d.appendChild(s);
+  });
+  if (!heard) d.querySelectorAll('.w').forEach(e => e.className = 'w');
+  $('full').textContent = `${cur.a.uth} (${cur.a.n})`;
+  $('override').classList.toggle('hidden', pass !== false);
+  $('result').classList.remove('hidden');
+}
+
+/* ---------- Suara ---------- */
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+let rec = null, listening = false, silenceTimer = null, finalText = '';
+
+function startListen() {
+  if (!SR) { $('heard').textContent = 'Browser ini belum mendukung pengenalan suara. Pakai Chrome atau Edge.'; return; }
+  $('result').classList.add('hidden'); $('heard').textContent = 'Mendengarkan…';
+  rec = new SR(); rec.lang = 'ar-SA'; rec.continuous = true; rec.interimResults = true; rec.maxAlternatives = 1;
+  finalText = '';
+  rec.onresult = e => {
+    let t = '';
+    for (let i = 0; i < e.results.length; i++) t += e.results[i][0].transcript + ' ';
+    finalText = t.trim();
+    $('heard').innerHTML = `<span class="ar">${finalText}</span>`;
+    clearTimeout(silenceTimer); silenceTimer = setTimeout(() => rec && rec.stop(), 2200);
+  };
+  rec.onerror = e => {
+    if (e.error === 'not-allowed') $('heard').textContent = 'Izin mikrofon ditolak. Izinkan mikrofon di ikon gembok pada address bar.';
+    else if (e.error === 'no-speech') $('heard').textContent = 'Suara tidak terdengar. Coba lagi.';
+    else if (e.error === 'network') $('heard').textContent = 'Butuh koneksi internet untuk pengenalan suara.';
+    else if (e.error !== 'aborted') $('heard').textContent = 'Error: ' + e.error;
+  };
+  rec.onend = () => {
+    clearTimeout(silenceTimer); listening = false;
+    $('mic').classList.remove('live'); $('mic').textContent = 'Mulai baca';
+    if (finalText) grade(finalText);
+  };
+  rec.start(); listening = true;
+  $('mic').classList.add('live'); $('mic').textContent = 'Selesai';
+}
+
+$('mic').onclick = () => { if (listening) rec.stop(); else startListen(); };
+$('retry').onclick = () => { if (state !== 'idle' && stats[state] > 0) { stats[state]--; state = 'idle'; updateStats(); } $('result').classList.add('hidden'); startListen(); };
+$('skip').onclick = () => { if (listening) rec.abort(); setResult('skip'); nextQ(); };
+$('reveal').onclick = () => { if (listening) rec.abort(); setResult('skip'); showAnswer('', 'Jawaban', null); };
+$('next').onclick = () => nextQ();
+$('override').onclick = () => { setResult('ok'); $('verdict').textContent = 'Dianggap benar'; $('verdict').className = 'verdict ok'; $('override').classList.add('hidden'); };
+$('thr').oninput = e => $('thrVal').textContent = e.target.value + '%';
+
+init();
+</script>
+</body>
+</html>
